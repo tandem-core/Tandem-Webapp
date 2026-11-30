@@ -19,6 +19,17 @@ npm run build   # run before pushing; Vercel runs the same build
 npm run lint
 ```
 
+## Where data is kept
+
+Locally and on the Raspberry Pi, visits, medication answers, help requests and recordings are files in `data/`.
+
+On Vercel, `data/` is in `/tmp`, which each server instance loses when it stops. To keep them, connect two stores to the Vercel project (Storage tab):
+
+- **Neon** (Postgres) from the Marketplace, with no environment variable prefix. It sets `DATABASE_URL`, and visits, answers, help requests and voice sessions are stored there. Its Auth option isn't needed.
+- **Blob**, with access set to **Private** (this can't be changed later). Recordings are stored there.
+
+Redeploy after connecting them. The demo dataset in `demo-data/` stays in the deployment and is read underneath what's stored, so the demo visits still appear. `TANDEM_STORAGE=files` ignores both stores. The storage code is `lib/docstore.mjs` and `lib/blobstore.mjs`; `npm test` checks it against an in-process Postgres (PGlite).
+
 ## Adding screens from Figma
 
 - Generate React + Tailwind code into this project instead of starting a new one.
