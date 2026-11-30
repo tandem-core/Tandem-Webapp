@@ -10,7 +10,7 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "nume
 export default async function FamilyHome() {
   const { sharedVisits, sharedActionItems } = await getFamilyData();
   return <main className="home-content" id="main-content">
-    <h1 className="home-greeting">Hello, <span style={{ color: "#dc3c44" }}>Lisa</span></h1>
+    <h1 className="home-greeting">Hello, <span>Lisa</span></h1>
     <p className={styles.intro}>Stay in the loop with your parent, Mary Doe.</p>
     <SchedulingHelpAlerts tasks={sharedActionItems} />
     <section className={styles.banner} aria-label="Sharing overview">

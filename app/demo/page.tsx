@@ -92,7 +92,7 @@ export default function Demo() {
   return (
     <>
       <main className="home-content" id="main-content">
-        <h1 className="home-greeting">Good morning, <span style={{ color: "#dc3c44" }}>Mary</span></h1>
+        <h1 className="home-greeting">Good morning, <span>Mary</span></h1>
         <div className="home-actions">
           <VisitTodos />
           <ParentVisitRequests />

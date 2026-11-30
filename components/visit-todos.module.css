@@ -1,25 +1,25 @@
-.card { min-width: 0; padding: 26px; border: 1px solid #ead5ca; border-radius: 24px; background: #fffdfb; }
+.card { min-width: 0; padding: 26px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); }
 .fullPage { margin-top: 32px; }
-.empty { margin: 24px 0; color: #74685e; font-size: 17px; line-height: 1.6; }
-.completedSection { margin-top: 24px; padding-top: 20px; border-top: 1px solid #ece3dc; }
+.empty { margin: 24px 0; color: var(--muted); font-size: 17px; line-height: 1.6; }
+.completedSection { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
 .completedSection summary { cursor: pointer; font-size: 18px; font-weight: 600; padding: 12px 0; min-height: 48px; display: flex; align-items: center; }
-.completedSection summary:focus-visible { outline: 3px solid #93402b; outline-offset: 5px; }
+.completedSection summary:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 5px; }
 .heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .heading h2 { margin: 0; font-size: 22px; font-weight: 650; line-height: 1.4; }
-.progress { color: #85533f; background: #f7ede6; border-radius: 10px; padding: 5px 12px; font-size: 15px; font-weight: 600; }
-.source { margin-top: 8px; color: #74685e; font-size: 16px; line-height: 1.6; }
+.progress { color: var(--muted); background: var(--accent-soft); border-radius: 10px; padding: 5px 12px; font-size: 15px; font-weight: 600; }
+.source { margin-top: 8px; color: var(--muted); font-size: 16px; line-height: 1.6; }
 .list { display: grid; gap: 18px; margin: 24px 0; padding: 0; list-style: none; }
 .todo { display: flex; align-items: flex-start; gap: 16px; min-height: 48px; padding: 8px 6px; border-radius: 12px; cursor: pointer; transition: background .15s; }
-.todo:hover { background: #fbf5ef; }
-.todo input { flex-shrink: 0; width: 26px; height: 26px; margin-top: 2px; accent-color: #ab432b; cursor: pointer; }
-.todo input:focus-visible { outline: 3px solid #93402b; outline-offset: 4px; }
-.completed { text-decoration: line-through; color: #74685e; }
+.todo:hover { background: var(--surface); }
+.todo input { flex-shrink: 0; width: 26px; height: 26px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
+.todo input:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 4px; }
+.completed { text-decoration: line-through; color: var(--muted); }
 .title { display: block; font-size: 19px; font-weight: 650; line-height: 1.5; }
-.detail { display: block; margin-top: 6px; color: #74685e; font-size: 17px; line-height: 1.65; }
-.timing { display: block; margin-top: 8px; color: #85533f; font-size: 15px; font-weight: 600; line-height: 1.6; }
-.taskSource { display: inline-flex; align-items: center; margin: 6px 0 0 48px; color: #ab432b; font-size: 15px; min-height: 44px; line-height: 1.6; }
+.detail { display: block; margin-top: 6px; color: var(--muted); font-size: 17px; line-height: 1.65; }
+.timing { display: block; margin-top: 8px; color: var(--muted); font-size: 15px; font-weight: 600; line-height: 1.6; }
+.taskSource { display: inline-flex; align-items: center; margin: 6px 0 0 48px; color: var(--accent); font-size: 15px; min-height: 44px; line-height: 1.6; }
 .taskSource:hover { text-decoration: underline; }
-.link { display: inline-flex; align-items: center; gap: 8px; color: #ab432b; font-size: 16px; font-weight: 600; min-height: 48px; padding: 6px 0; line-height: 1.6; }
+.link { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-size: 16px; font-weight: 600; min-height: 48px; padding: 6px 0; line-height: 1.6; }
 .link:hover { text-decoration: underline; }
 @media (max-width: 760px) {
   .card { padding: 20px 16px; border-radius: 20px; }

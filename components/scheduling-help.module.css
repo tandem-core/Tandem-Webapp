@@ -10,8 +10,8 @@
 .link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: #854427; font-size: 16px; font-weight: 600; }
 .link:hover { text-decoration: underline; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
-.actions button, .parentControl button { min-height: 48px; padding: 12px 18px; border: 1px solid #bc4d32; border-radius: 12px; background: #bc4d32; color: white; font: inherit; font-size: 16px; font-weight: 600; }
+.actions button, .parentControl button { min-height: 48px; padding: 12px 18px; border: 1px solid var(--accent); border-radius: 12px; background: var(--accent); color: white; font: inherit; font-size: 16px; font-weight: 600; }
 .parentControl { margin: 12px 0 0 48px; }
-.parentControl p { color: #85533f; font-size: 16px; line-height: 1.6; margin-bottom: 8px; }
-.parentControl .secondary { border-color: #ead5ca; color: #ab432b; background: #f7ede6; }
+.parentControl p { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 8px; }
+.parentControl .secondary { border-color: var(--border); color: var(--accent); background: var(--accent-soft); }
 @media (max-width: 760px) { .alert { padding: 18px 16px; } .parentControl { margin-left: 0; } }
