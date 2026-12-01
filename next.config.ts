@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Keep FFmpeg's executable available in deployed audio functions.
+  serverExternalPackages: ["ffmpeg-static"],
+  outputFileTracingIncludes: {
+    "/api/audio/**": ["./node_modules/ffmpeg-static/ffmpeg*"],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
