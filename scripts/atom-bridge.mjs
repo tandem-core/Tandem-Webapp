@@ -24,6 +24,7 @@
 //   BRIDGE_LIVE_STT   "off" sends the recording to the backend to transcribe instead
 //   BRIDGE_RECORDING_FORMAT  "wav" uploads recorded conversations uncompressed instead of as Opus
 import { spawn } from "node:child_process";
+import { Readable } from "node:stream";
 import WebSocket, { WebSocketServer } from "ws";
 import ffmpegPath from "ffmpeg-static";
 import { opusEncoder, OPUS_TYPE } from "../lib/opus.mjs";
@@ -85,10 +86,29 @@ const SPEECH_FILTER =
     ? []
     : ["-af", "highpass=f=200,acompressor=threshold=0.1:ratio=3:attack=10:release=200:makeup=2,alimiter=limit=0.89:level=disabled"];
 
-/** ffmpeg decoding a URL (streamed MP3 or WAV) to s16le 16 kHz mono on stdout. */
-// ffmpeg fetches backend audio itself, so it needs the password too.
-const authArgs = (url) => (AUTH.Authorization && url.startsWith(TANDEM_URL) ? ["-headers", `Authorization: ${AUTH.Authorization}\r\n`] : []);
-const decoder = (url) => spawn(ffmpegPath, ["-loglevel", "error", ...authArgs(url), "-i", url, ...SPEECH_FILTER, "-f", "s16le", "-ac", "1", "-ar", String(SAMPLE_RATE), "pipe:1"], { stdio: ["ignore", "pipe", "inherit"] });
+/**
+ * ffmpeg decoding a URL (streamed MP3 or WAV) to s16le 16 kHz mono on stdout.
+ * Node fetches the audio and pipes it in. ffmpeg-static is statically linked,
+ * and its own lookup can't resolve host names (only addresses such as
+ * 127.0.0.1), so a backend on the internet would play nothing. Fetching here
+ * also sends the password.
+ */
+function decoder(url) {
+  const p = spawn(ffmpegPath, ["-loglevel", "error", "-i", "pipe:0", ...SPEECH_FILTER, "-f", "s16le", "-ac", "1", "-ar", String(SAMPLE_RATE), "pipe:1"], { stdio: ["pipe", "pipe", "inherit"] });
+  const abort = new AbortController();
+  p.stdin.on("error", () => {}); // ffmpeg killed mid-stream (playback replaced)
+  p.on("exit", () => abort.abort());
+  (url.startsWith(TANDEM_URL) ? backend(url.slice(TANDEM_URL.length), { signal: abort.signal }) : fetch(url, { signal: abort.signal }))
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      Readable.fromWeb(res.body).on("error", () => p.stdin.end()).pipe(p.stdin);
+    })
+    .catch((err) => {
+      if (!abort.signal.aborted) console.error(`couldn't fetch ${url}: ${err.message}`);
+      p.stdin.end();
+    });
+  return p;
+}
 
 let phraseList; // promise of the backend's fixed phrases
 const phraseCache = new Map(); // key -> promise of that phrase as PCM, or null
