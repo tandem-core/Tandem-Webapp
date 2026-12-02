@@ -59,3 +59,21 @@ test("offline cache matches reworded questions and declines unrelated ones", asy
   assert.equal(await findCachedTurn("What is the capital of France?"), null);
   assert.equal(await findCachedTurn("what did the doctor say"), null, "only filler words: no match");
 });
+
+test("the offer to ask family and its confirmation are whole sentences", async () => {
+  const { familyPhrases } = await import("../lib/voice.mjs");
+  const title = "Book your next check-in in about six months";
+
+  const good = familyPhrases({ helperName: "Jessica", action: "Book your six-month check-in.", title });
+  assert.equal(good.offer, "Would you like me to see if Jessica can book your six-month check-in?");
+  assert.equal(good.done, "Okay. I've asked Jessica to book your six-month check-in.");
+  assert.equal(familyPhrases({ helperName: "Jessica", action: "to bring your medicine list", title }).done, "Okay. I've asked Jessica to bring your medicine list.");
+
+  // Actions that wouldn't fit after "can" / "to" fall back to the title as its own sentence.
+  for (const action of [null, "", "booking your check-in", "ask Jessica to book it", "help with the check-in", "help booking"]) {
+    const p = familyPhrases({ helperName: "Jessica", action, title });
+    assert.equal(p.offer, `Still to do from this visit: ${title}. Would you like me to ask Jessica to take care of it?`, String(action));
+    assert.equal(p.done, "Okay. I've asked Jessica to take care of it.");
+    assert.doesNotMatch(p.offer + p.done, /help with:/);
+  }
+});
