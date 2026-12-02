@@ -55,7 +55,7 @@ export default function Visits() {
     <main className="home-content" id="main-content">
       <h1>Visits</h1>
       <Link href="/demo/process" className="read-aloud-button" style={{ marginTop: 20 }}>Process a recording</Link>
-      <ParentVisitRequests />
+      <ParentVisitRequests pendingOnly />
       {error && <p role="alert">{error} <button onClick={() => setAttempt((value) => value + 1)}>Try again</button></p>}
       {!visits && !error && <p role="status">Loading visits…</p>}
       {visits?.length === 0 && <p>No processed visits yet.</p>}

@@ -13,7 +13,7 @@ export default function PrescriptionName({ medicine, label, badgeClassName = "",
       <span className={`${styles.badge} ${badgeClassName}`}>{label}</span>
     </div>
     {readOnly ? <div>
-      <p className={styles.confirm}>Tandem could not verify the name. Heard as “{medicine.heardAs}”. Confirm with Mary and her care team.</p>
+      <p className={styles.confirm}>Tandem could not verify the name. Heard as “{medicine.heardAs}”. Confirm with Helen and her care team.</p>
       <audio className={styles.audio} controls preload="none" aria-label="Listen to the medicine name" src={medicine.audioUrl} />
     </div> : <MedicineNameCheck medicines={[medicine]} onAnswer={setAnswer} onSave={onSave} />}
   </>;

@@ -48,7 +48,7 @@ export default function PrescriptionsList({ entries, visitBase = "/demo/visits",
         <label htmlFor="prescription-search">Search prescriptions</label>
         <input id="prescription-search" type="search" placeholder="Medicine name or dose…" value={query} onChange={(event) => setQuery(event.target.value)} />
       </div>
-      <p className={styles.intro}>{family ? "Medicines mentioned in the visits Mary shared with you. These are visit notes, not a verified list of current prescriptions. Confirm with Mary’s care team if you are unsure." : "Medicines and recommendations mentioned in your visits. These are visit notes, not a verified list of current prescriptions. Confirm with your doctor if you are unsure."}</p>
+      <p className={styles.intro}>{family ? "Medicines mentioned in the visits Helen shared with you. These are visit notes, not a verified list of current prescriptions. Confirm with Helen’s care team if you are unsure." : "Medicines and recommendations mentioned in your visits. These are visit notes, not a verified list of current prescriptions. Confirm with your doctor if you are unsure."}</p>
       <div className={styles.toolbar}>
         <p role="status">{filtered.length} {filtered.length === 1 ? "medicine" : "medicines"}</p>
         <label htmlFor="prescription-order">Sort by <select id="prescription-order" value={order} onChange={(event) => setOrder(event.target.value)}>

@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 export type SchedulingHelp = { taskId: string; status: "requested" | "helping" | "handled" };
 const key = "tandem-demo-scheduling-help";
 const eventName = "tandem-scheduling-help-changed";
-// Seed an example so the family demo immediately shows Mary's follow-up request.
+// Seed an example so the family demo immediately shows Helen's follow-up request.
 const initial = JSON.stringify([{ taskId: "clip:01_medication_shared_decision/followUp-3", status: "requested" }]);
 let memory = initial;
 function snapshot() {

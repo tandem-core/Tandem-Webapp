@@ -12,7 +12,7 @@ export default async function FamilySettings() {
     </dl></section>
     <section className={styles.card} aria-labelledby="family-access-heading"><h2 id="family-access-heading">Shared with you</h2>
       <p className={styles.description}>{sharedVisits.length} visits, including their recordings, recaps, transcripts, prescriptions, and action items.</p>
-      <p className={styles.description}>Mary chooses what to share. You can view shared information here; profile details, medicine confirmations, and action-item completion are managed by Mary.</p>
+      <p className={styles.description}>Helen chooses what to share. You can view shared information here; profile details, medicine confirmations, and action-item completion are managed by Helen.</p>
     </section>
   </div></main>;
 }

@@ -11,10 +11,16 @@
 .close:hover { background: var(--accent-soft); }
 .dialog h3 { font-size: 20px; font-weight: 650; line-height: 1.4; }
 .dialog p { font-size: 17px; line-height: 1.7; margin-top: 12px; }
-.label { display: block; margin: 24px 0 8px; font-size: 16px; font-weight: 600; }
-.link { width: 100%; min-width: 0; min-height: 48px; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--surface); font-size: 16px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
-.copy, .email { border-radius: 12px; padding: 12px 22px; min-height: 48px; font-size: 16px; font-weight: 600; text-align: center; display: inline-flex; align-items: center; justify-content: center; }
-.copy { background: var(--accent); color: white; border: 1px solid var(--accent); cursor: pointer; }
-.email { border: 1px solid var(--border); }
+.shareButton { border-radius: 12px; padding: 12px 22px; min-height: 48px; font-size: 16px; font-weight: 600; background: var(--accent); color: white; border: 1px solid var(--accent); cursor: pointer; }
+.shareButton:disabled { opacity: .5; cursor: default; }
+.members { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 12px; }
+.member { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 16px; }
+.recipient { display: flex; align-items: center; gap: 14px; min-height: 48px; cursor: pointer; }
+.recipient input { width: 24px; height: 24px; flex-shrink: 0; accent-color: var(--accent); }
+.recipient strong { font-size: 18px; font-weight: 600; }
+.relationship { display: block; color: var(--muted); font-size: 16px; margin-top: 4px; }
+.remove { min-height: 44px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; color: var(--accent); font-size: 16px; cursor: pointer; }
+.remove:hover { background: var(--accent-soft); }
+.recipient input:focus-visible, .remove:focus-visible, .shareButton:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .status { min-height: 28px; font-size: 16px; color: var(--muted); }

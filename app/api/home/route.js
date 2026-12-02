@@ -11,9 +11,21 @@ export const OPTIONS = options;
 /** Home screen: owner, visits newest first, help requests, and what the server can do. */
 export async function GET(request) {
   const [household, visits, requests] = await Promise.all([getHousehold(), listVisits(), listRequests()]);
+  const include = new URL(request.url).searchParams.get("include");
   return json({
-    ...(new URL(request.url).searchParams.get("include") === "action-items" ? { actionItems: actionItemsFor(visits.filter((visit) => visit.recap)) } : {}),
-    ...(new URL(request.url).searchParams.get("include") === "visit-details" ? {
+    ...(["action-items", "home"].includes(include) ? { actionItems: actionItemsFor(visits.filter((visit) => visit.recap)) } : {}),
+    ...(include === "home" ? {
+      homeVisits: visits.filter((visit) => visit.recap).map((visit) => ({
+        conversation: {
+          id: visit.conversation.id,
+          sourceId: visit.conversation.sourceId ?? visit.slug,
+          title: visit.conversation.title,
+          recordedAt: visit.conversation.recordedAt,
+        },
+        summary: visitSummary(visit, requests).headline ?? "",
+      })),
+    } : {}),
+    ...(include === "visit-details" ? {
       visitDetails: visits.filter((visit) => visit.recap).map((visit) => ({
         slug: visit.slug,
         conversation: { ...visit.conversation, sourceId: visit.conversation.sourceId ?? visit.slug },

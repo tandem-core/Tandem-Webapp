@@ -13,9 +13,9 @@ export function SchedulingHelpButton({ task }: { task: Task }) {
   const request = requests.find((item) => item.taskId === task.id);
   if (!/book|follow.up|appointment|schedul/i.test(task.title)) return null;
   return <div className={styles.parentControl}>
-    {request?.status === "requested" ? <><p role="status">Lisa has been asked to help schedule this appointment.</p><button className={styles.secondary} type="button" onClick={() => cancelSchedulingHelp(task.id)}>Cancel request</button></> :
-      request?.status === "helping" ? <><p role="status">Lisa is helping schedule this appointment.</p><button className={styles.secondary} type="button" onClick={() => cancelSchedulingHelp(task.id)}>Cancel request</button></> :
-      <>{request?.status === "handled" && <p role="status">Lisa marked your scheduling request as handled.</p>}<button type="button" onClick={() => requestSchedulingHelp(task.id)}>Ask Lisa to help schedule</button></>}
+    {request?.status === "requested" ? <><p role="status">Jessica has been asked to help schedule this appointment.</p><button className={styles.secondary} type="button" onClick={() => cancelSchedulingHelp(task.id)}>Cancel request</button></> :
+      request?.status === "helping" ? <><p role="status">Jessica is helping schedule this appointment.</p><button className={styles.secondary} type="button" onClick={() => cancelSchedulingHelp(task.id)}>Cancel request</button></> :
+      <>{request?.status === "handled" && <p role="status">Jessica marked your scheduling request as handled.</p>}<button type="button" onClick={() => requestSchedulingHelp(task.id)}>Ask Jessica to help schedule</button></>}
   </div>;
 }
 
@@ -29,7 +29,7 @@ export function SchedulingHelpAlerts({ tasks }: { tasks: Task[] }) {
       const task = tasks.find((item) => item.id === request.taskId)!;
       return <article className={styles.alert} key={task.id} role={request.status === "requested" ? "alert" : "status"}>
         <div className={styles.heading}><span className={styles.indicator} aria-hidden="true">!</span><span className={styles.badge}>{request.status === "requested" ? "Help requested" : "You’re helping"}</span></div>
-        <h2>Mary is requesting help scheduling {/follow.up/i.test(task.title) ? "a follow-up" : "an appointment"}</h2>
+        <h2>Helen is requesting help scheduling {/follow.up/i.test(task.title) ? "a follow-up" : "an appointment"}</h2>
         <p className={styles.context}>From her <strong>{dateFormat.format(new Date(task.recordedAt))}</strong> visit: <strong>{task.visitTitle}</strong>.</p>
         <h3>{task.title}</h3>
         {(task.dueBy || task.when) && <p className={styles.timing}>{task.dueBy ? `${task.approximate ? "Follow-up around" : "Visit target:"} ${dateFormat.format(new Date(`${task.dueBy}T00:00:00Z`))}` : task.when}</p>}

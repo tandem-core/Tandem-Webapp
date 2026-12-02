@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/demo-icon";
-import { demoVisits } from "@/lib/demo-visits";
+import type { HomeData } from "@/lib/home-data";
 import ShareVisit from "@/components/share-visit";
 import { ParentVisitRequests } from "@/components/visit-requests";
-import VisitTodos from "@/components/visit-todos";
+import ActionItemsList from "@/components/action-items-list";
 
 const visitDateFormat = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -26,6 +26,44 @@ const visitTitleOverrides: Record<string, string> = {
 };
 
 export default function Demo() {
+  const [data, setData] = useState<HomeData | null>(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const writing = useRef(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        // Home's visit previews and latest checklist arrive in one request.
+        const response = await fetch("/api/home?include=home", { cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new Error("Unable to load Home. Please try again.");
+        const result = await response.json();
+        if (!controller.signal.aborted) { setData(result); setError(""); }
+      } catch (err) {
+        if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Unable to load Home.");
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [attempt]);
+
+  async function toggleActionItem(id: string, completed: boolean) {
+    const task = data?.actionItems.find((item) => item.id === id);
+    if (!task || writing.current) return;
+    writing.current = true; setSaving(true); setError("");
+    try {
+      const response = await fetch(`/api/visits/${encodeURIComponent(task.visitSlug)}/todos`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ itemId: task.itemId, completed }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error?.message ?? "Unable to save this action item.");
+      setData((previous) => previous ? { ...previous, actionItems: previous.actionItems.map((item) => item.id === id ? { ...item, completed: result.item.status === "done" } : item) } : null);
+    } catch (err) { setError(err instanceof Error ? err.message : "Unable to save this action item."); }
+    finally { writing.current = false; setSaving(false); }
+  }
+
   const dialog = useRef<HTMLDialogElement>(null);
   const [message, setMessage] = useState<{
     title: string;
@@ -92,25 +130,24 @@ export default function Demo() {
   return (
     <>
       <main className="home-content" id="main-content">
-        <h1 className="home-greeting">Good morning, <span>Mary</span></h1>
+        <h1 className="home-greeting">Good morning, <span>{data?.owner.name ?? "Helen"}</span></h1>
+        {error && <p role="alert">{error} <button onClick={() => setAttempt((value) => value + 1)}>Try again</button></p>}
         <div className="home-actions">
-          <VisitTodos />
-          <ParentVisitRequests />
-          <button className="action-card ask-action" onClick={() => showPreview("Ask Tandem", "A place to ask questions about your visits is coming soon.")}>
-            <span className="chat-icon"><Icon name="chat" /></span><span>Ask Tandem</span>
-          </button>
+          {!data && !error && <p role="status">Loading your visits and action items…</p>}
+          {data && <ActionItemsList tasks={data.actionItems} latest={data.homeVisits[0]} completedIds={data.actionItems.filter((item) => item.completed).map((item) => item.id)} onToggle={(id, completed) => void toggleActionItem(id, completed)} saving={saving} />}
+          <ParentVisitRequests pendingOnly />
         </div>
         <section className="visits-section" id="visits" aria-labelledby="visits-heading">
           <h2 id="visits-heading"><Icon name="visit" />Your visits</h2>
           <div className="visits-list">
-            {demoVisits.map(({ conversation, summary }) => {
+            {data?.homeVisits.map(({ conversation, summary }) => {
               const title = visitTitleOverrides[conversation.id] ?? conversation.title;
               const clinician = visitClinicians[conversation.id];
               const formattedDate = visitDateFormat.format(new Date(conversation.recordedAt));
               const dateText = clinician ? `${formattedDate} · ${clinician}` : formattedDate;
               const previewBody = summary
                 ? `${dateText}. ${summary}`
-                : `${dateText}. This is a sample visit. Visit summaries will be added in a future step.`;
+                : `${dateText}. No recap is available yet.`;
 
               return (
                 <button
@@ -135,6 +172,7 @@ export default function Demo() {
               );
             })}
           </div>
+          {data?.homeVisits.length === 0 && <p>No processed visits yet.</p>}
         </section>
       </main>
       <dialog

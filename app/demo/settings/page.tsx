@@ -10,8 +10,8 @@ export default function Settings() {
         <section className={styles.card} aria-labelledby="profile-heading">
           <h2 id="profile-heading">Your profile</h2>
           <dl className={styles.profile}>
-            <div><dt>Name</dt><dd>Mary Doe</dd></div>
-            <div><dt>Email</dt><dd>mary.doe@gmail.com</dd></div>
+            <div><dt>Name</dt><dd>Helen Doe</dd></div>
+            <div><dt>Email</dt><dd>helen.doe@gmail.com</dd></div>
             <div><dt>Age</dt><dd>65</dd></div>
           </dl>
         </section>
@@ -24,7 +24,7 @@ export default function Settings() {
             <li className={styles.device}>
               <span className={styles.deviceIcon}><Icon name="mic" /></span>
               <div className={styles.deviceDetails}>
-                <h3>Mary’s Tandem</h3>
+                <h3>Helen’s Tandem</h3>
               </div>
               <span className={styles.status}><span aria-hidden="true" />Connected</span>
             </li>

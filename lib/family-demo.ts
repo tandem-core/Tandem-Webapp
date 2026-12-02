@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { demoVisits } from "@/lib/demo-visits";
 import { demoTodos } from "@/lib/demo-todos";
-import { initialSharedSources, shareCookie } from "@/lib/family-demo-config";
+import { readSharedSources, shareCookie } from "@/lib/family-demo-config";
 export { familyProfile } from "@/lib/family-demo-config";
 
 export function selectFamilyData(sourceIds: string[]) {
@@ -20,10 +20,5 @@ export function selectFamilyData(sourceIds: string[]) {
 // Public, single-browser demo state; this cookie is not production authorization.
 export async function getFamilyData() {
   const store = await cookies();
-  let sources = initialSharedSources;
-  try {
-    const saved: unknown = JSON.parse(decodeURIComponent(store.get(shareCookie)?.value ?? "null"));
-    if (Array.isArray(saved) && saved.every((id) => typeof id === "string")) sources = saved;
-  } catch { /* Use the seeded shares when no valid demo cookie exists. */ }
-  return selectFamilyData(sources);
+  return selectFamilyData(readSharedSources(store.get(shareCookie)?.value));
 }

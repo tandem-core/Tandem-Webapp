@@ -4,7 +4,6 @@ import { familyVoice } from "@/lib/family-demo-config";
 import { SchedulingHelpButton } from "@/components/scheduling-help";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import type { demoVisits } from "@/lib/demo-visits";
 import type { ActionItem } from "@/lib/action-items";
 import styles from "./visit-todos.module.css";
 
@@ -38,7 +37,7 @@ function readCompleted(value: string): string[] {
     window.dispatchEvent(new Event(changeEvent));
   }
 
-export default function ActionItemsList({ allVisits = false, tasks, latest, family = false, completedIds, onToggle, saving = false }: { allVisits?: boolean; tasks: ActionItem[]; latest?: (typeof demoVisits)[number]; family?: boolean; completedIds?: string[]; onToggle?: (id: string, checked: boolean) => void; saving?: boolean }) {
+export default function ActionItemsList({ allVisits = false, tasks, latest, family = false, completedIds, onToggle, saving = false }: { allVisits?: boolean; tasks: ActionItem[]; latest?: { conversation: { sourceId: string; title: string; recordedAt: string } }; family?: boolean; completedIds?: string[]; onToggle?: (id: string, checked: boolean) => void; saving?: boolean }) {
   const stored = useSyncExternalStore(subscribe, snapshot, () => "[]");
   const completed = completedIds ?? readCompleted(stored);
   const latestVisit = latest;
@@ -52,7 +51,7 @@ export default function ActionItemsList({ allVisits = false, tasks, latest, fami
     const checked = completed.includes(id);
     return <li key={id}>
       <label className={styles.todo}>
-        <input type="checkbox" checked={checked} disabled={family || saving} aria-label={family ? `${title}: ${checked ? "completed" : "outstanding"}, managed by Mary` : undefined} onChange={(event) => (onToggle ?? toggle)(id, event.currentTarget.checked)} />
+        <input type="checkbox" checked={checked} disabled={family || saving} aria-label={family ? `${title}: ${checked ? "completed" : "outstanding"}, managed by Helen` : undefined} onChange={(event) => (onToggle ?? toggle)(id, event.currentTarget.checked)} />
         <span>
           <span className={`${styles.title}${checked ? ` ${styles.completed}` : ""}`}>{title}</span>
           <span className={styles.detail}>{family ? familyVoice(detail) : detail}</span>
@@ -67,14 +66,14 @@ export default function ActionItemsList({ allVisits = false, tasks, latest, fami
   return (
     <section className={`${styles.card}${allVisits ? ` ${styles.fullPage}` : ""}`} aria-labelledby="visit-todos-heading">
       <div className={styles.heading}>
-        <h2 id="visit-todos-heading">{allVisits ? "Outstanding" : family ? "From Mary’s latest shared visit" : "Action items from your last visit"}</h2>
+        <h2 id="visit-todos-heading">{allVisits ? "Outstanding" : family ? "From Helen’s latest shared visit" : "Action items from your last visit"}</h2>
         <span className={styles.progress} role="status">{active.length} remaining</span>
       </div>
-      <p className={styles.source}>{allVisits ? family ? "Mary’s action items from shared visits. Completion is managed by Mary." : "Next steps from all your visits." : latestVisit ? `${latestVisit.conversation.title} · ${dateFormat.format(new Date(latestVisit.conversation.recordedAt))}` : "No shared visits yet."}</p>
+      <p className={styles.source}>{allVisits ? family ? "Helen’s action items from shared visits. Completion is managed by Helen." : "Next steps from all your visits." : latestVisit ? `${latestVisit.conversation.title} · ${dateFormat.format(new Date(latestVisit.conversation.recordedAt))}` : "No shared visits yet."}</p>
       {active.length ? <ul className={styles.list}>{active.map(renderTask)}</ul> : <p className={styles.empty}>{allVisits ? "You’re all caught up." : "No outstanding action items from your last visit."}</p>}
       {allVisits && <details className={styles.completedSection}>
         <summary>Completed ({done.length})</summary>
-        <p className={styles.source}>{family ? "Items Mary has marked as complete." : "Uncheck a task to move it back to Outstanding."}</p>
+        <p className={styles.source}>{family ? "Items Helen has marked as complete." : "Uncheck a task to move it back to Outstanding."}</p>
         {done.length ? <ul className={styles.list}>{done.map(renderTask)}</ul> : <p className={styles.empty}>No completed action items yet.</p>}
       </details>}
       {!allVisits && <Link className={styles.link} href={`${base}/todos`}>See all action items <span aria-hidden="true">→</span></Link>}

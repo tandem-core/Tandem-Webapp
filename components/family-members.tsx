@@ -2,11 +2,10 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import styles from "@/app/demo/settings/settings.module.css";
+import { saveFamilyMembers, useFamilyMembers } from "@/lib/family-members-store";
 
 export default function FamilyMembers() {
-  const [members, setMembers] = useState([
-    { id: "lisa", name: "Lisa Doe", relationship: "Daughter", email: "lisa.doe@gmail.com" },
-  ]);
+  const members = useFamilyMembers();
   const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState("");
   const addButton = useRef<HTMLButtonElement>(null);
@@ -30,7 +29,7 @@ export default function FamilyMembers() {
       setMessage("A family member with this email is already listed.");
       return;
     }
-    setMembers((current) => [...current, { id: crypto.randomUUID(), name, relationship, email }]);
+    saveFamilyMembers([...members, { id: crypto.randomUUID(), name, relationship, email }]);
     setMessage(`${name} added to your family members.`);
     closeForm();
   }
@@ -51,7 +50,7 @@ export default function FamilyMembers() {
               <p className={styles.email}>{member.email}</p>
             </div>
             <button type="button" className={styles.removeButton} aria-label={`Remove ${member.name}`} onClick={() => {
-              setMembers((current) => current.filter(({ id }) => id !== member.id));
+              saveFamilyMembers(members.filter(({ id }) => id !== member.id));
               setMessage(`${member.name} removed from your family members.`);
               addButton.current?.focus();
             }}>Remove</button>

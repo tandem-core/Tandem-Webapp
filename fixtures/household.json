@@ -1,7 +1,7 @@
 {
-  "owner": { "name": "Mary" },
+  "owner": { "name": "Helen" },
   "helpers": [
-    { "id": "lisa", "name": "Lisa", "relation": "daughter" },
+    { "id": "lisa", "name": "Jessica", "relation": "daughter" },
     { "id": "david", "name": "David", "relation": "son" }
   ]
 }

@@ -64,16 +64,22 @@ The service binds to `127.0.0.1:8765`. The Next.js bridge is intentionally disab
 
 ## Family demo
 
-The landing page includes **Family Demo** (`/family-demo`) beneath the parent **Demo**. Lisa Doe sees Mary Doe as her parent. Two visits are shared initially: the heartburn review and arthritis consultation. The family pages derive visit files, prescriptions, and action items from the same share selection. Unshared visit titles/dates can be requested, but their recordings and clinical notes are omitted until approved.
+The landing page includes **Family Demo** (`/family-demo`) beneath the parent **Demo**. Jessica Doe sees Helen Doe as her parent. Two visits are shared initially: the heartburn review and arthritis consultation. The family pages derive visit files, prescriptions, and action items from the same share selection. Unshared visit titles/dates can be requested, but their recordings and clinical notes are omitted until approved.
 
 To try the request flow in the same browser:
 
 1. Open **Family Demo → Visits → Request a visit** and request an unshared visit.
-2. Switch to **Demo → Home** or **Visits**. Mary sees **Lisa Doe requested a visit** and can approve or decline it.
+2. Switch to **Demo → Home** or **Visits**. Helen sees **Jessica Doe requested a visit** and can approve or decline it.
 3. Return to Family Demo. An approved visit appears with its files, prescriptions, and action items. Declined requests keep the files hidden and can be requested again.
 
-Family-facing recaps use Mary's name instead of addressing Lisa as the patient. Transcript quotations retain the original words. Family pages are read-only for patient profile, medicine confirmation, and action-item completion; the Completed dropdown reflects Mary's saved browser state.
+Family-facing recaps use Helen's name instead of addressing Jessica as the patient. Transcript quotations retain the original words. Family pages are read-only for patient profile, medicine confirmation, and action-item completion; the Completed dropdown reflects Helen's saved browser state.
 
 This is public demo behavior, not an authenticated permission system. Requests persist in browser local storage, and approvals use a demo cookie; they do not synchronize across devices or accounts. Seed shares and profile are in `lib/family-demo-config.ts`, server-side filtering is in `lib/family-demo.ts`. Production sharing will need authenticated parent/family identities, database-backed grants, and private file access. Check scope and request behavior with `node scripts/check-family-demo.mjs`.
 
-Mary can also ask Lisa to help schedule appointment-related action items. A sample request is seeded for the November 3 heartburn review follow-up. Lisa sees an amber alert on Home and Action items with the source visit date, event, follow-up timing, and shared-visit link. She can acknowledge it with **I’ll help schedule** and later **Mark as handled**; Mary's action item shows the current help status. The request does not book an appointment or send an external notification. Scheduling requests use the same browser-local demo model and only appear for visits already shared with Lisa.
+**Share with my family** opens a family-member picker using the list from Settings.
+Selecting Jessica shares the visit with her Family Demo; **Remove access** hides
+it again and lets her request it again. Member lists and direct recipient choices
+use the same browser-local demo model. Home and Visits show Family Requests only
+while requests are pending.
+
+Helen can also ask Jessica to help schedule appointment-related action items. A sample request is seeded for the November 3 heartburn review follow-up. Jessica sees an amber alert on Home and Action items with the source visit date, event, follow-up timing, and shared-visit link. She can acknowledge it with **I’ll help schedule** and later **Mark as handled**; Helen's action item shows the current help status. The request does not book an appointment or send an external notification. Scheduling requests use the same browser-local demo model and only appear for visits already shared with Jessica.
