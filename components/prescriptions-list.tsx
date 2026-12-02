@@ -11,6 +11,8 @@ import { familyVoice } from "@/lib/family-demo-config";
 import { doseExcerpts } from "@/lib/dose-excerpts";
 import { usePrescriptionSearch } from "@/components/prescription-search";
 import { matchesPrescription } from "@/lib/prescription-search";
+import type { Answer } from "@/components/medicine-name-check";
+import { describeMedicationNames } from "@/lib/medication-descriptions.mjs";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
@@ -28,7 +30,7 @@ const roleLabels: Record<string, string> = {
 };
 
 const priority: Record<string, number> = { started: 0, changed: 1, proposed: 2, discussed: 3, existing: 4, not_chosen: 5 };
-export default function PrescriptionsList({ entries, visitBase = "/demo/visits", family = false }: { entries: ReturnType<typeof prescriptionEntries>; visitBase?: string; family?: boolean }) {
+export default function PrescriptionsList({ entries, visitBase = "/demo/visits", family = false, onSaveName }: { entries: ReturnType<typeof prescriptionEntries>; visitBase?: string; family?: boolean; onSaveName?: (slug: string, medId: string, answer: Answer) => Promise<void> }) {
   const { query, setQuery } = usePrescriptionSearch();
   const [order, setOrder] = useState("newest");
   const filtered = entries.filter(({ medicine }) => matchesPrescription(medicine, query)).sort((a, b) => {
@@ -56,9 +58,14 @@ export default function PrescriptionsList({ entries, visitBase = "/demo/visits",
         </select></label>
       </div>
       <ul className={styles.entries}>
-        {filtered.map(({ conversation, medicine, key }) => {
-          const unclearName = medicine.nameState === "suggested" || medicine.nameState === "unclear";
-          const excerpt = medicineExcerpts[key];
+        {filtered.map(({ conversation, medicine, key, slug }) => {
+          const confirmedName = medicine.ownerAnswer?.answer === "yes" ? medicine.ownerAnswer.name ?? medicine.suggestion?.name : null;
+          const unclearName = !confirmedName && (medicine.nameState === "suggested" || medicine.nameState === "unclear" || medicine.nameState === "unidentified");
+          const segment = conversation.segments?.find((segment) => medicine.evidence?.includes(segment.idx));
+          const excerpt = medicineExcerpts[key] ?? (slug ? {
+            audioUrl: segment && segment.end > segment.start ? `/api/audio/${encodeURIComponent(slug)}/clip?start=${segment.start}&end=${segment.end}` : `/api/audio/${encodeURIComponent(slug)}`,
+            durationSec: segment ? Math.ceil(segment.end - segment.start) : 0,
+          } : undefined);
           const doseExcerpt = doseExcerpts[key];
           const label = medicine.role === "proposed" || medicine.role === "discussed" ? "Suggested to try · over the counter" : roleLabels[medicine.role];
           const badgeClassName = medicine.role === "changed" ? styles.changed : medicine.role === "started" ? styles.started : "";
@@ -68,8 +75,8 @@ export default function PrescriptionsList({ entries, visitBase = "/demo/visits",
                 {unclearName && excerpt ? <PrescriptionName label={label} badgeClassName={badgeClassName} readOnly={family} medicine={{
                   id: `${conversation.sourceId}-${medicine.id}`, heardAs: medicine.heardAs,
                   suggestedName: medicine.suggestion?.name ?? null, audioUrl: excerpt.audioUrl, durationSec: excerpt.durationSec,
-                }} /> : <div className={styles.medicineHeading}>
-                  <h2>{medicine.rxnorm?.name ?? medicine.heardAs}</h2>
+                }} onSave={onSaveName && slug ? (_id, answer) => onSaveName(slug, medicine.id, answer) : undefined} /> : <div className={styles.medicineHeading}>
+                  <h2>{confirmedName ?? medicine.rxnorm?.name ?? medicine.heardAs}</h2>
                   <span className={`${styles.badge} ${badgeClassName}`}>{label}</span>
                 </div>}
               </div>
@@ -78,7 +85,7 @@ export default function PrescriptionsList({ entries, visitBase = "/demo/visits",
                 <span>{conversation.title}<span aria-hidden="true">{ "\u00a0→" }</span></span>
               </Link>
             </div>
-            <p className={styles.detail}>{family ? familyVoice(prescriptionNotes[key]) : prescriptionNotes[key]}</p>
+            <p className={styles.detail}>{family ? familyVoice(describeMedicationNames(prescriptionNotes[key] ?? medicine.roleDetail ?? "", [medicine])) : describeMedicationNames(prescriptionNotes[key] ?? medicine.roleDetail ?? "", [medicine])}</p>
             {medicine.doseStatements.length > 0 && <div className={styles.doses}>
               <h3>Dosing mentioned in the recording</h3>
               <ul>{medicine.doseStatements.map((dose, index) => <li key={index}>“{dose.text}”{dose.unclear ? " — unclear; confirm with your care team" : ""}</li>)}</ul>

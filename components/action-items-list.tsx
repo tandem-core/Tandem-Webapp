@@ -5,7 +5,7 @@ import { SchedulingHelpButton } from "@/components/scheduling-help";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import type { demoVisits } from "@/lib/demo-visits";
-import type { demoTodos } from "@/lib/demo-todos";
+import type { ActionItem } from "@/lib/action-items";
 import styles from "./visit-todos.module.css";
 
 const storageKey = "tandem-completed-visit-todos";
@@ -38,9 +38,9 @@ function readCompleted(value: string): string[] {
     window.dispatchEvent(new Event(changeEvent));
   }
 
-export default function ActionItemsList({ allVisits = false, tasks, latest, family = false }: { allVisits?: boolean; tasks: typeof demoTodos; latest?: (typeof demoVisits)[number]; family?: boolean }) {
+export default function ActionItemsList({ allVisits = false, tasks, latest, family = false, completedIds, onToggle, saving = false }: { allVisits?: boolean; tasks: ActionItem[]; latest?: (typeof demoVisits)[number]; family?: boolean; completedIds?: string[]; onToggle?: (id: string, checked: boolean) => void; saving?: boolean }) {
   const stored = useSyncExternalStore(subscribe, snapshot, () => "[]");
-  const completed = readCompleted(stored);
+  const completed = completedIds ?? readCompleted(stored);
   const latestVisit = latest;
   const base = family ? "/family-demo" : "/demo";
   const visible = allVisits ? tasks : tasks.filter((task) => latestVisit && task.visitHref === `${base}/visits#visit-${latestVisit.conversation.sourceId}`);
@@ -48,11 +48,11 @@ export default function ActionItemsList({ allVisits = false, tasks, latest, fami
   const done = visible.filter(({ id }) => completed.includes(id));
 
 
-  function renderTask({ id, title, detail, visitTitle, recordedAt, visitHref, dueBy, approximate, when }: (typeof demoTodos)[number]) {
+  function renderTask({ id, title, detail, visitTitle, recordedAt, visitHref, dueBy, approximate, when }: ActionItem) {
     const checked = completed.includes(id);
     return <li key={id}>
       <label className={styles.todo}>
-        <input type="checkbox" checked={checked} disabled={family} aria-label={family ? `${title}: ${checked ? "completed" : "outstanding"}, managed by Mary` : undefined} onChange={(event) => toggle(id, event.currentTarget.checked)} />
+        <input type="checkbox" checked={checked} disabled={family || saving} aria-label={family ? `${title}: ${checked ? "completed" : "outstanding"}, managed by Mary` : undefined} onChange={(event) => (onToggle ?? toggle)(id, event.currentTarget.checked)} />
         <span>
           <span className={`${styles.title}${checked ? ` ${styles.completed}` : ""}`}>{title}</span>
           <span className={styles.detail}>{family ? familyVoice(detail) : detail}</span>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import MedicineNameCheck, { type Answer, type UnclearMedicine } from "@/components/medicine-name-check";
 import styles from "@/app/demo/prescriptions/prescriptions.module.css";
 
-export default function PrescriptionName({ medicine, label, badgeClassName = "", readOnly = false }: { medicine: UnclearMedicine; label: string; badgeClassName?: string; readOnly?: boolean }) {
+export default function PrescriptionName({ medicine, label, badgeClassName = "", readOnly = false, onSave }: { medicine: UnclearMedicine; label: string; badgeClassName?: string; readOnly?: boolean; onSave?: (id: string, answer: Answer) => Promise<void> }) {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const confirmed = answer?.kind === "confirmed" || answer?.kind === "corrected";
   return <>
@@ -15,6 +15,6 @@ export default function PrescriptionName({ medicine, label, badgeClassName = "",
     {readOnly ? <div>
       <p className={styles.confirm}>Tandem could not verify the name. Heard as “{medicine.heardAs}”. Confirm with Mary and her care team.</p>
       <audio className={styles.audio} controls preload="none" aria-label="Listen to the medicine name" src={medicine.audioUrl} />
-    </div> : <MedicineNameCheck medicines={[medicine]} onAnswer={setAnswer} />}
+    </div> : <MedicineNameCheck medicines={[medicine]} onAnswer={setAnswer} onSave={onSave} />}
   </>;
 }
