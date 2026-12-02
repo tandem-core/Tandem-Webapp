@@ -45,7 +45,11 @@ export default function Demo() {
       }
     }
     void load();
-    return () => controller.abort();
+    const refresh = () => { if (!writing.current) void load(); };
+    window.addEventListener("focus", refresh);
+    window.addEventListener("storage", refresh);
+    window.addEventListener("tandem-action-items-changed", refresh);
+    return () => { controller.abort(); window.removeEventListener("focus", refresh); window.removeEventListener("storage", refresh); window.removeEventListener("tandem-action-items-changed", refresh); };
   }, [attempt]);
 
   async function toggleActionItem(id: string, completed: boolean) {

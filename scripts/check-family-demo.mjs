@@ -15,6 +15,7 @@ const browser = {
   document: { cookie: '' },
   crypto: { randomUUID },
   Event: class { constructor(type) { this.type = type; } },
+
 };
 function load(filename) {
   filename = path.resolve(filename);
@@ -63,6 +64,14 @@ assert.ok(prescriptionEntries(approved.sharedVisits).some(({ medicine }) => medi
 assert.equal(familyModule.selectFamilyData([]).sharedVisits.length, 0);
 const { familyVoice } = load(path.join(root, 'lib/family-demo-config.ts'));
 assert.equal(familyVoice('You and Dr. Smith discussed your medicine.'), 'Helen and Dr. Smith discussed Helen’s medicine.');
+assert.equal(familyVoice('Confirm the name before you pick up the prescription.'), 'Confirm the name before Helen picks up the prescription.');
+assert.equal(familyVoice('You need a test before you start. You take it once a week.'), 'Helen needs a test before Helen starts. Helen takes it once a week.');
+assert.equal(familyVoice('If you think of more questions, write them down.'), 'If Helen thinks of more questions, write them down.');
+assert.equal(familyVoice("You're ready, but you don't need to start today."), 'Helen is ready, but Helen does not need to start today.');
+assert.equal(familyVoice('You said you would call. You discussed the test.'), 'Helen said she would call. Helen discussed the test.');
+assert.equal(familyVoice('You were asked whether you take aspirin.'), 'Helen was asked whether she takes aspirin.');
+const screeningSummary = load(path.join(root, 'lib/demo-summaries.ts')).demoSummaries['clip:06_three_party_screening_consultation'];
+assert.ok(familyVoice(screeningSummary).includes('Helen has to decide'));
 const requests = load(path.join(root, 'lib/visit-requests.ts'));
 requests.requestVisit('03_prescription_refill_counseling', 'Blood Pressure Refill Check');
 requests.requestVisit('03_prescription_refill_counseling', 'Blood Pressure Refill Check');
@@ -79,23 +88,6 @@ requests.requestVisit('05_anticoagulant_medication_error', 'Blood Thinner Dose M
 assert.equal(requests.useVisitRequests().length, 3);
 console.log('Request checks passed: pending state, duplicate prevention, approval grants, decline isolation, and re-request.');
 console.log('Family checks passed: scoped visits, action items, prescriptions, empty shares, and unchanged parent records.');
-
-const scheduling = load(path.join(root, 'lib/scheduling-help.ts'));
-const followUp = 'clip:01_medication_shared_decision/followUp-3';
-assert.equal(scheduling.useSchedulingHelp()[0].taskId, followUp);
-assert.equal(scheduling.useSchedulingHelp()[0].status, 'requested');
-scheduling.requestSchedulingHelp(followUp);
-assert.equal(scheduling.useSchedulingHelp().length, 1);
-scheduling.updateSchedulingHelp(followUp, 'helping');
-assert.equal(scheduling.useSchedulingHelp()[0].status, 'helping');
-scheduling.updateSchedulingHelp(followUp, 'handled');
-assert.equal(scheduling.useSchedulingHelp()[0].status, 'handled');
-scheduling.requestSchedulingHelp(followUp);
-assert.equal(scheduling.useSchedulingHelp().length, 1);
-assert.equal(scheduling.useSchedulingHelp()[0].status, 'requested');
-scheduling.cancelSchedulingHelp(followUp);
-assert.equal(scheduling.useSchedulingHelp().length, 0);
-console.log('Scheduling checks passed: seeded alert, duplicate prevention, acknowledgment, resolution, re-request, and cancellation.');
 
 const members = load(path.join(root, 'lib/family-members-store.ts'));
 const sharing = load(path.join(root, 'lib/family-sharing.ts'));

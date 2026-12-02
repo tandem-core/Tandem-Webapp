@@ -72,7 +72,7 @@ To try the request flow in the same browser:
 2. Switch to **Demo → Home** or **Visits**. Helen sees **Jessica Doe requested a visit** and can approve or decline it.
 3. Return to Family Demo. An approved visit appears with its files, prescriptions, and action items. Declined requests keep the files hidden and can be requested again.
 
-Family-facing recaps use Helen's name instead of addressing Jessica as the patient. Transcript quotations retain the original words. Family pages are read-only for patient profile, medicine confirmation, and action-item completion; the Completed dropdown reflects Helen's saved browser state.
+Family-facing recaps use Helen's name instead of addressing Jessica as the patient. Transcript quotations retain the original words. Family checkboxes are read-only; completing an accepted scheduling request also completes Helen's action item through the API. The Completed dropdown uses the backend's saved completion state.
 
 This is public demo behavior, not an authenticated permission system. Requests persist in browser local storage, and approvals use a demo cookie; they do not synchronize across devices or accounts. Seed shares and profile are in `lib/family-demo-config.ts`, server-side filtering is in `lib/family-demo.ts`. Production sharing will need authenticated parent/family identities, database-backed grants, and private file access. Check scope and request behavior with `node scripts/check-family-demo.mjs`.
 
@@ -82,4 +82,8 @@ it again and lets her request it again. Member lists and direct recipient choice
 use the same browser-local demo model. Home and Visits show Family Requests only
 while requests are pending.
 
-Helen can also ask Jessica to help schedule appointment-related action items. A sample request is seeded for the November 3 heartburn review follow-up. Jessica sees an amber alert on Home and Action items with the source visit date, event, follow-up timing, and shared-visit link. She can acknowledge it with **I’ll help schedule** and later **Mark as handled**; Helen's action item shows the current help status. The request does not book an appointment or send an external notification. Scheduling requests use the same browser-local demo model and only appear for visits already shared with Jessica.
+Helen can ask Jessica to help schedule appointment-related action items from shared visits. Requests are created through `/api/visits/<slug>/requests`, read from `/api/scheduling-help`, and accepted/completed through `/api/family/visits/<slug>/requests/<requestId>`. Helen can cancel pending or accepted requests through `/api/visits/<slug>/requests/<requestId>`. The existing buttons and alerts refresh on focus and every 10 seconds; controls on the same page share one scheduling-status read.
+
+**Mark as handled** saves the request status and task completion together in `data/app.json` (or `TANDEM_DATA_DIR/app.json`). Both Action items pages then show the task under Completed. Helen can reopen it. Old recap-file completion statuses remain readable; new completion choices are overlaid from the shared state file. Old browser-only scheduling requests are not imported and no sample request is seeded. The flow does not book an appointment or send an external notification.
+
+Run `node scripts/check-scheduling-api.mjs` to check the full request lifecycle with independent client caches, cancellation, retries, duplicate prevention, completion, and share checks. This remains the single-owner file-backed prototype: clients must use the same backend/data store, and whole-visit sharing still uses the demo cookie described above. Vercel's temporary instance-local files are not durable cross-device production storage.

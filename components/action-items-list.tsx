@@ -51,9 +51,9 @@ export default function ActionItemsList({ allVisits = false, tasks, latest, fami
     const checked = completed.includes(id);
     return <li key={id}>
       <label className={styles.todo}>
-        <input type="checkbox" checked={checked} disabled={family || saving} aria-label={family ? `${title}: ${checked ? "completed" : "outstanding"}, managed by Helen` : undefined} onChange={(event) => (onToggle ?? toggle)(id, event.currentTarget.checked)} />
+        <input type="checkbox" checked={checked} disabled={family || saving} aria-label={family ? `${familyVoice(title)}: ${checked ? "completed" : "outstanding"}, managed by Helen` : undefined} onChange={(event) => (onToggle ?? toggle)(id, event.currentTarget.checked)} />
         <span>
-          <span className={`${styles.title}${checked ? ` ${styles.completed}` : ""}`}>{title}</span>
+          <span className={`${styles.title}${checked ? ` ${styles.completed}` : ""}`}>{family ? familyVoice(title) : title}</span>
           <span className={styles.detail}>{family ? familyVoice(detail) : detail}</span>
           {(dueBy || when) && <span className={styles.timing}>{dueBy ? `${approximate ? "Around" : "Visit target:"} ${dateFormat.format(new Date(`${dueBy}T00:00:00Z`))}${approximate ? " · approximate follow-up timing" : ""}` : when}</span>}
         </span>
@@ -69,7 +69,7 @@ export default function ActionItemsList({ allVisits = false, tasks, latest, fami
         <h2 id="visit-todos-heading">{allVisits ? "Outstanding" : family ? "From Helen’s latest shared visit" : "Action items from your last visit"}</h2>
         <span className={styles.progress} role="status">{active.length} remaining</span>
       </div>
-      <p className={styles.source}>{allVisits ? family ? "Helen’s action items from shared visits. Completion is managed by Helen." : "Next steps from all your visits." : latestVisit ? `${latestVisit.conversation.title} · ${dateFormat.format(new Date(latestVisit.conversation.recordedAt))}` : "No shared visits yet."}</p>
+      <p className={styles.source}>{allVisits ? family ? "Helen’s action items from shared visits." : "Next steps from all your visits." : latestVisit ? `${latestVisit.conversation.title} · ${dateFormat.format(new Date(latestVisit.conversation.recordedAt))}` : "No shared visits yet."}</p>
       {active.length ? <ul className={styles.list}>{active.map(renderTask)}</ul> : <p className={styles.empty}>{allVisits ? "You’re all caught up." : "No outstanding action items from your last visit."}</p>}
       {allVisits && <details className={styles.completedSection}>
         <summary>Completed ({done.length})</summary>

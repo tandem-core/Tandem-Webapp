@@ -62,8 +62,9 @@ export default function PrescriptionsList({ entries, visitBase = "/demo/visits",
           const confirmedName = medicine.ownerAnswer?.answer === "yes" ? medicine.ownerAnswer.name ?? medicine.suggestion?.name : null;
           const unclearName = !confirmedName && (medicine.nameState === "suggested" || medicine.nameState === "unclear" || medicine.nameState === "unidentified");
           const segment = conversation.segments?.find((segment) => medicine.evidence?.includes(segment.idx));
+          const audioBase = slug ? family ? `/api/family/visits/${encodeURIComponent(slug)}` : `/api/audio/${encodeURIComponent(slug)}` : "";
           const excerpt = medicineExcerpts[key] ?? (slug ? {
-            audioUrl: segment && segment.end > segment.start ? `/api/audio/${encodeURIComponent(slug)}/clip?start=${segment.start}&end=${segment.end}` : `/api/audio/${encodeURIComponent(slug)}`,
+            audioUrl: segment && segment.end > segment.start ? `${audioBase}/clip?start=${segment.start}&end=${segment.end}` : family ? `${audioBase}/audio` : audioBase,
             durationSec: segment ? Math.ceil(segment.end - segment.start) : 0,
           } : undefined);
           const doseExcerpt = doseExcerpts[key];
