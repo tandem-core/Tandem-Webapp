@@ -169,7 +169,12 @@ ws.on("open", async () => {
       // Wait for the turn to start, then for the speaker to finish.
       await waitForLed(["thinking", "speaking"], 15000).catch(() => {});
       const end = await waitForLed(["ready", "yes_no", "problem"]);
-      if (end === "problem") throw new Error("bridge reported a problem (is the speaker tab open, and the backend running?)");
+      if (end === "problem") {
+        if (!SPEAKER) throw new Error("bridge reported a problem (is the speaker tab open, and the backend running?)");
+        // With a speaker the bridge says what went wrong; stay to hear it.
+        console.log(`${stamp()}  bridge reported a problem`);
+        await waitForLed(["ready", "yes_no"], 60000).catch(() => {});
+      }
       await sleep(500);
     }
     if (OUT && heard.length) {

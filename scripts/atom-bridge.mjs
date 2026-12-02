@@ -54,6 +54,8 @@ const TICK_GAP_SECONDS = [0.33, 0.5]; // random spacing within this range
 const TICK_LEVEL = 2200; // out of 32767
 // What the Atom buffers before it starts playing, plus a margin.
 const ATOM_START_SECONDS = 0.5;
+// A turn takes a few seconds. Past this, a slow link is treated as no link.
+const TURN_TIMEOUT_MS = 45_000;
 
 // device id -> { atom, speakers:Set, sessionId, frames:[], recording, speakerBusy, expect }
 const devices = new Map();
@@ -114,7 +116,9 @@ function phrasePcm(key) {
   return phraseCache.get(key);
 }
 const loadAck = () => phrasePcm("ack");
-const PRELOAD = ["ack", "now_recording", "finished_recording", "recording_ready", "recording_failed"];
+// "offline" and "error" are needed exactly when the backend may not answer, so
+// they're fetched while it still does.
+const PRELOAD = ["ack", "now_recording", "finished_recording", "recording_ready", "recording_failed", "offline", "error"];
 
 // Durations and pacing use a clock that never jumps. The Pi has no clock
 // battery, so its time of day steps forward when the network time arrives
@@ -135,6 +139,20 @@ const TICK = (() => {
   }
   return buf;
 })();
+
+/** A sine with a short fade-in and a long fade-out, at about the Atom's beep level. */
+function tone(freq, seconds) {
+  const n = Math.round(SAMPLE_RATE * seconds);
+  const buf = Buffer.alloc(n * 2);
+  for (let i = 0; i < n; i++) {
+    const env = Math.min(1, i / (SAMPLE_RATE * 0.01)) * Math.min(1, (n - i) / (n * 0.6));
+    buf.writeInt16LE(Math.round(7000 * env * Math.sin((2 * Math.PI * freq * i) / SAMPLE_RATE)), i * 2);
+  }
+  return buf;
+}
+
+/** Played when a question fails and the spoken explanation can't be fetched. */
+const FAILED_TONES = Buffer.concat([660, 523, 392].flatMap((f) => [tone(f, 0.15), silence(0.06)]));
 
 /** Endless ticks at slightly uneven spacing; ends when the playback is replaced. */
 async function* ticks() {
@@ -440,9 +458,10 @@ function wav(pcm) {
  */
 async function turn(d, body, { seq = ++d.turnSeq, started = now(), note = "" } = {}) {
   try {
-    const res = await backend("/api/voice/turn",body instanceof FormData ? { method: "POST", body } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data?.error?.message ?? `HTTP ${res.status}`);
+    const init = body instanceof FormData ? { method: "POST", body } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+    const res = await backend("/api/voice/turn", { ...init, signal: AbortSignal.timeout(TURN_TIMEOUT_MS) });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw Object.assign(new Error(data?.error?.message ?? `HTTP ${res.status}`), { fromBackend: true });
     d.sessionId = data.sessionId;
     d.expect = data.expect;
     const replied = now();
@@ -470,7 +489,21 @@ async function turn(d, body, { seq = ++d.turnSeq, started = now(), note = "" } =
     log(d.id, `turn failed: ${err.message}`);
     led(d, "problem");
     toSpeakers(d, { type: "error", message: err.message });
+    // The backend answers "no internet" itself; this is a backend that is down,
+    // erroring or too slow. Without it the thinking ticks would run until the next press.
+    if (viaAtom(d)) sayFailure(d, seq, err.fromBackend ? "error" : "offline");
   }
+}
+
+/** Replaces the thinking ticks with a spoken reason, after "Let me check…" has finished. */
+async function sayFailure(d, seq, key) {
+  // A backend that is down can't serve a phrase that wasn't preloaded.
+  const pcm = await Promise.race([phrasePcm(key), sleep(3000).then(() => null)]);
+  const ackLeft = d.ackEndsAt - now();
+  if (ackLeft > 0) await sleep(ackLeft);
+  if (seq !== d.turnSeq || !viaAtom(d)) return; // a newer press replaced this turn
+  send(d.atom, { type: "audio_stop" });
+  playOnAtom(d, [pcm ?? FAILED_TONES]);
 }
 
 function onAtomMessage(d, data, isBinary) {

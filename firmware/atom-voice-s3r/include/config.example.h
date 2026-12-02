@@ -5,10 +5,13 @@
 #define WIFI_SSID "your-network"
 #define WIFI_PASS "your-password"
 
-// Optional second network, such as a phone hotspot. The Atom joins whichever
-// is in range.
+// Optional second and third networks, such as phone hotspots. The Atom starts
+// on the strongest one in range and moves on if the Pi isn't there. Save the
+// same networks on the Pi.
 // #define WIFI_SSID_2 "your-hotspot"
 // #define WIFI_PASS_2 "your-password"
+// #define WIFI_SSID_3 "another-hotspot"
+// #define WIFI_PASS_3 "its-password"
 
 // The computer running the bridge: an address, or a .local name.
 #define BRIDGE_HOST "tandem-pi.local"
