@@ -59,6 +59,10 @@ try {
     const original = req(sources);
     return (await family.GET(new Request(`${original.url}?include=action-items`, { headers: original.headers }))).json();
   };
+  const readHome = async (sources) => {
+    const original = req(sources);
+    return (await family.GET(new Request(`${original.url}?include=home`, { headers: original.headers }))).json();
+  };
   let data = await read();
   assert.equal(data.sharedVisits.length, 1);
   assert.equal(data.sharedVisits[0].conversation.title, "Shared visit");
@@ -123,6 +127,21 @@ try {
   assert.equal(prescriptions.sharedVisits[0].medications[0].doseStatements[0].text, "Original recorded amount");
   const malformed = new Request("http://localhost/api/family/visits", { headers: { cookie: "tandem-demo-family-shares=broken" } });
   assert.equal((await (await family.GET(malformed)).json()).sharedVisits.length, 1);
+  const older = await seed("02_methotrexate_full_consultation", "Older shared visit");
+  await store.saveConversation({ ...(await store.loadConversation(older.id)), recordedAt: "2026-12-01T00:00:00Z" });
+  const familyHome = await readHome();
+  assert.equal(familyHome.sharedVisits.length, 2, "Family Home loads the backend's shared visits");
+  assert.equal(familyHome.sharedVisits[0].conversation.id, shared.id, "Newest shared visit stays first");
+  assert.equal(familyHome.sharedVisits[0].conversation.segments, undefined, "Home loads metadata rather than transcripts");
+  assert.ok(!JSON.stringify(familyHome).includes("Private task: New unshared visit"));
+  const latestTasks = familyHome.sharedActionItems.filter((task) => task.visitHref === `/family-demo/visits#visit-${familyHome.sharedVisits[0].conversation.sourceId}`);
+  assert.equal(latestTasks.length, 1, "The existing Home checklist can select just the latest visit");
+  assert.equal(latestTasks[0].completed, true, "Home receives the same saved completion state as Family Action items");
+  const revokedHome = await readHome(["02_methotrexate_full_consultation"]);
+  assert.equal(revokedHome.sharedVisits.length, 1);
+  assert.ok(!revokedHome.sharedActionItems.some((task) => task.visitSlug === shared.slug), "Revoked access removes a visit's Home tasks too");
+  assert.equal((await readHome([])).sharedVisits.length, 0);
+  assert.equal((await readHome([])).sharedActionItems.length, 0);
   console.log("Family API checks passed: scoped visits, prescriptions and action items, parent completion/reopening, access removal, audio/clips, approvals, and saved names.");
 } finally {
   await rm(directory, { recursive: true, force: true });

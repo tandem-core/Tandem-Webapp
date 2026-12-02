@@ -100,6 +100,8 @@ try {
   const familyTasks = await (await familyVisits.GET(new Request("http://localhost/api/family/visits?include=action-items"))).json();
   assert.equal(ownerTasks.actionItems.find((task) => task.id === first.id).completed, true);
   assert.equal(familyTasks.sharedActionItems.find((task) => task.id === first.id).completed, true);
+  const familyHome = await (await familyVisits.GET(new Request("http://localhost/api/family/visits?include=home"))).json();
+  assert.equal(familyHome.sharedActionItems.find((task) => task.id === first.id).completed, true, "Family Home also receives completion after Jessica marks handled");
   await jessica.completeSchedulingHelp(first);
   assert.equal((await listRequests()).length, 1, "Retrying handled is idempotent");
   await assert.rejects(() => helen.requestSchedulingHelp(first), /already completed/);

@@ -10,9 +10,10 @@ export async function GET(request) {
   const includeMedications = include === "medications";
   const visits = (await listVisits()).filter((visit) => visit.recap);
   const sharedVisits = visits.filter((visit) => shared.has(visit.conversation.sourceId ?? visit.slug));
-  if (include === "action-items") {
+  if (include === "action-items" || include === "home") {
     return json({
       sharedVisits: sharedVisits.map((visit) => ({ conversation: {
+        id: visit.conversation.id,
         sourceId: visit.conversation.sourceId ?? visit.slug,
         title: visit.conversation.title,
         recordedAt: visit.conversation.recordedAt,
