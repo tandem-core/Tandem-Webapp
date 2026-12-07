@@ -42,14 +42,19 @@ export async function POST(request) {
   if (!segments.length) return error(422, "empty", "No speech was found in the recording.");
 
   const recordedAt = new Date().toISOString();
-  const title = String(form.get("title") ?? "").trim().slice(0, 80) || "Recorded conversation";
-  const conversation = fromTranscript("upload", id, { title, recordedAt, segments });
+  const givenTitle = String(form.get("title") ?? "").trim().slice(0, 80);
+  const conversation = fromTranscript("upload", id, { title: givenTitle || "Recorded conversation", recordedAt, segments });
   await saveConversation(conversation);
   await mkdir(join(DATA_DIR, "audio"), { recursive: true });
   await writeFile(join(DATA_DIR, "audio", slugFor(conversation.id) + (EXT_FOR_TYPE[mimeType] ?? ".m4a")), audio);
 
   try {
-    await processConversation(conversation);
+    const { recap } = await processConversation(conversation);
+    // Without a title from the sender, name the visit after what was said in it.
+    if (!givenTitle && recap.title) {
+      conversation.title = recap.title;
+      await saveConversation(conversation);
+    }
   } catch (err) {
     console.error("processing failed", err);
     return error(502, "processing_failed", "The recording was saved, but Tandem couldn't summarize it yet.");
