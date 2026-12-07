@@ -13,6 +13,7 @@ import { transcribeRecording, medicationHints, TranscriptionUnavailable } from "
 import { AUDIO_TYPES } from "../../../lib/audio.mjs";
 import { visitSummary } from "../../../lib/summaries.mjs";
 import { DATA_DIR } from "../../../lib/datadir.mjs";
+import { usingBlob, saveRecordingAudio } from "../../../lib/blobstore.mjs";
 import { json, error, options } from "../_lib/http.js";
 
 export const maxDuration = 300;
@@ -44,9 +45,19 @@ export async function POST(request) {
   const recordedAt = new Date().toISOString();
   const givenTitle = String(form.get("title") ?? "").trim().slice(0, 80);
   const conversation = fromTranscript("upload", id, { title: givenTitle || "Recorded conversation", recordedAt, segments });
+  const audioName = slugFor(conversation.id) + (EXT_FOR_TYPE[mimeType] ?? ".m4a");
+  if (usingBlob()) {
+    // This server's disk may not outlast the request (Vercel); the Blob copy does.
+    try {
+      conversation.audioBlob = await saveRecordingAudio(`recordings/${audioName}`, audio, mimeType);
+    } catch (err) {
+      console.error("recording upload to Blob failed", err);
+      return error(502, "storage_failed", "Tandem couldn't store that recording.");
+    }
+  }
   await saveConversation(conversation);
   await mkdir(join(DATA_DIR, "audio"), { recursive: true });
-  await writeFile(join(DATA_DIR, "audio", slugFor(conversation.id) + (EXT_FOR_TYPE[mimeType] ?? ".m4a")), audio);
+  await writeFile(join(DATA_DIR, "audio", audioName), audio);
 
   try {
     const { recap } = await processConversation(conversation);
