@@ -4,7 +4,7 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { getVisit } from "../../../../lib/store.mjs";
-import { localAudio, pocketAudioUrl, parseRange } from "../../../../lib/audio.mjs";
+import { audioFile, pocketAudioUrl, parseRange } from "../../../../lib/audio.mjs";
 
 
 export async function GET(request, { params }) {
@@ -13,7 +13,13 @@ export async function GET(request, { params }) {
   if (!visit) return new Response("Not found", { status: 404 });
   const { conversation } = visit;
 
-  const local = localAudio(conversation.id);
+  let local;
+  try {
+    local = await audioFile(conversation);
+  } catch (err) {
+    console.error("recording download failed", err);
+    return new Response("Audio unavailable", { status: 502 });
+  }
   if (local) {
     const { size } = await stat(local.path);
     const range = parseRange(request.headers.get("range"), size);
