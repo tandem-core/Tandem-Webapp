@@ -45,3 +45,8 @@ next-env.d.ts
 /data/
 __pycache__/
 *.pyc
+
+# Atom firmware: Wi-Fi details and PlatformIO build output
+firmware/atom-echo/config.h
+firmware/atom-voice-s3r/include/config.h
+firmware/atom-voice-s3r/.pio/
